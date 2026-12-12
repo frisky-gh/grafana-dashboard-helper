@@ -1,0 +1,9 @@
+[Unit]
+Description=Generate and upload Grafana dashboards
+After=network.target
+
+[Service]
+Type=oneshot
+User=grafana-dashboard-helper
+Group=grafana-dashboard-helper
+ExecStart=/usr/bin/grafana-dashboard-helper cron

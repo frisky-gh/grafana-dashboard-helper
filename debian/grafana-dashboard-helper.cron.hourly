@@ -1,5 +1,6 @@
 #!/bin/sh
 
+test ! -d /run/systemd/system || exit 0
 test -x /usr/bin/sudo || exit 0
 test -x /usr/bin/grafana-dashboard-helper || exit 0
 

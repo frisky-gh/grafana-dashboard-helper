@@ -1,0 +1,14 @@
+[Unit]
+Description=Grafana dashboard lookup service
+After=network.target
+
+[Service]
+Type=simple
+User=grafana-dashboard-helper
+Group=grafana-dashboard-helper
+ExecStart=/usr/bin/grafana-dashboard-helper daemon
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

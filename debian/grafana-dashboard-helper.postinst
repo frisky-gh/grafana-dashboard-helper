@@ -12,6 +12,21 @@ configure)
 	CONFDIR="/etc/grafana-dashboard-helper"
 	DASHBOARDPLUGINDIR="/etc/grafana-dashboard-helper/dashboard-plugins"
 
+	if ! getent group "$GROUP" > /dev/null ; then
+		addgroup --quiet --system "$GROUP"
+	fi
+	if ! getent passwd "$USER" > /dev/null ; then
+		adduser --quiet --system --home "$DATADIR" --ingroup "$GROUP" \
+			--no-create-home --disabled-password "$USER"
+	fi
+	usermod -c "$USER Daemon" -d "$DATADIR" -g "$GROUP" "$USER"
+
+	test -d "$DATADIR" || mkdir -p "$DATADIR"
+	if ! dpkg-statoverride --list "$DATADIR" > /dev/null ; then
+		chown "$USER:adm" "$DATADIR"
+		chmod u=rwx,g=rxs,o= "$DATADIR"
+	fi
+
 	for i in \
 		$LOGDIR $CONFDIR $DASHBOARDPLUGINDIR \
 		$CONFDIR/grafana-dashboard-helper.conf \
@@ -39,7 +54,8 @@ configure)
 		chown $USER:$GROUP $i
 	done
 
-	update-rc.d grafana-dashboard-helper defaults
 	;;
 esac
+
+#DEBHELPER#
 

@@ -38,6 +38,9 @@ Validate and merge the generated panel blocks, upload dashboards to Grafana,
 and rebuild the search indexes. Schedule this command separately, for example
 with cron; the HTTP daemon does not run it automatically.
 
+The Debian package provides C<grafana-dashboard-helper-update.timer> for hourly
+updates on systemd systems, with an hourly cron job as a non-systemd fallback.
+
 =item B<daemon>
 
 Run the HTTP service in the foreground. The default listen address is

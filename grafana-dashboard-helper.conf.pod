@@ -4,7 +4,7 @@
 
 =head1 NAME
 
-grafana-dashboard-helper.conf
+grafana-dashboard-helper.conf - configuration for the dashboard helper
 
 =head1 DESCRIPTION
 
@@ -16,7 +16,7 @@ relateing the helper daemon.
 =item B<LISTENADDR>, B<LISTENPORT>
 
 This specifies address / port which be listened by helper daemon.
- 
+
 =item B<HELPERURL>
 
 This specifies URL of the helper which provided to browsers.

@@ -1,0 +1,9 @@
+[Unit]
+Description=Update Grafana dashboards hourly
+
+[Timer]
+OnCalendar=hourly
+Unit=grafana-dashboard-helper-update.service
+
+[Install]
+WantedBy=timers.target

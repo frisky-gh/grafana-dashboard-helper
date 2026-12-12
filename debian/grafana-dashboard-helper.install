@@ -9,6 +9,9 @@ upload_dashboard_to_grafana		usr/lib/grafana-dashboard-helper
 generate_index				usr/lib/grafana-dashboard-helper
 cleanup_panelblocks_older_than_plugins	usr/lib/grafana-dashboard-helper
 
+debian/grafana-dashboard-helper-update.service	usr/lib/systemd/system
+debian/grafana-dashboard-helper-update.timer	usr/lib/systemd/system
+
 grafana-dashboard-helper.conf		etc/grafana-dashboard-helper
 40_ncrt_agenterror.sh			etc/grafana-dashboard-helper/dashboard-plugins
 40_ncrt_blockdevice.sh			etc/grafana-dashboard-helper/dashboard-plugins
