@@ -1,6 +1,7 @@
 grafana-dashboard-helper		usr/bin
 
 get_series_from_influxdb		usr/lib/grafana-dashboard-helper
+update_series_field_history		usr/lib/grafana-dashboard-helper
 update_unused_series			usr/lib/grafana-dashboard-helper
 validate_dashboard			usr/lib/grafana-dashboard-helper
 prepare_dashboard			usr/lib/grafana-dashboard-helper

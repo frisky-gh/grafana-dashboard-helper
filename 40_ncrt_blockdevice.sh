@@ -101,14 +101,14 @@ cat <<EOF
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains(value: r._field, set: [\"dev[$devicename]-read-tpm\", \"dev[$devicename]-write-tpm\", \"longtermavg-of-dev[$devicename]-read-times\", \"longtermavg-of-dev[$devicename]-write-times\"]) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"dev[$devicename]-read-tpm\" or r._field == \"dev[$devicename]-write-tpm\" or r._field == \"longtermavg-of-dev[$devicename]-read-times\" or r._field == \"longtermavg-of-dev[$devicename]-write-times\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "A"
 		  },
 		  {
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains(value: r._field, set: [\"dev[$devicename]-read-tpm\", \"dev[$devicename]-write-tpm\", \"longtermavg-of-dev[$devicename]-read-times\", \"longtermavg-of-dev[$devicename]-write-times\"]) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"dev[$devicename]-read-tpm\" or r._field == \"dev[$devicename]-write-tpm\" or r._field == \"longtermavg-of-dev[$devicename]-read-times\" or r._field == \"longtermavg-of-dev[$devicename]-write-times\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "B"
 		  }
 		],
@@ -180,14 +180,14 @@ cat <<EOF
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains(value: r._field, set: [\"dev[$devicename]-read-spm\", \"dev[$devicename]-write-spm\", \"longtermavg-of-dev[$devicename]-read-sectors\", \"longtermavg-of-dev[$devicename]-write-sectors\"]) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"dev[$devicename]-read-spm\" or r._field == \"dev[$devicename]-write-spm\" or r._field == \"longtermavg-of-dev[$devicename]-read-sectors\" or r._field == \"longtermavg-of-dev[$devicename]-write-sectors\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "A"
 		  },
 		  {
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains(value: r._field, set: [\"dev[$devicename]-read-spm\", \"dev[$devicename]-write-spm\", \"longtermavg-of-dev[$devicename]-read-sectors\", \"longtermavg-of-dev[$devicename]-write-sectors\"]) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"dev[$devicename]-read-spm\" or r._field == \"dev[$devicename]-write-spm\" or r._field == \"longtermavg-of-dev[$devicename]-read-sectors\" or r._field == \"longtermavg-of-dev[$devicename]-write-sectors\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "B"
 		  }
 		],

@@ -1,3 +1,13 @@
+grafana-dashboard-helper (1.1) unstable; urgency=medium
+
+  * Replace Flux contains() filters with explicit equality conditions joined
+    by or in the NCRT block device, NIC, storage, generic percentage and
+    generic volume dashboard generators.
+  * Record first and last discovery times for series and field combinations
+    during cron updates.
+
+ -- frisky-gh <frisky-.-gh@watao3.info>  Sat, 12 Dec 2026 10:15:30 +0900
+
 grafana-dashboard-helper (1.0) unstable; urgency=medium
 
   * change the system architecture.

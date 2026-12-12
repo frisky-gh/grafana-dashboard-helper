@@ -101,14 +101,14 @@ cat <<EOF
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains(value: r._field, set: [\"disk[$diskname]-total\", \"disk[$diskname]-avail\", \"disk[$diskname]-used\"]) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"disk[$diskname]-total\" or r._field == \"disk[$diskname]-avail\" or r._field == \"disk[$diskname]-used\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "A"
 		  },
 		  {
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains(value: r._field, set: [\"disk[$diskname]-total\", \"disk[$diskname]-avail\", \"disk[$diskname]-used\"]) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter( fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"disk[$diskname]-total\" or r._field == \"disk[$diskname]-avail\" or r._field == \"disk[$diskname]-used\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "B"
 		  }
 		],
@@ -180,14 +180,14 @@ cat <<EOF
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains( value: r._field, set: [\"disk[$diskname]-itotal\", \"disk[$diskname]-iavail\", \"disk[$diskname]-iused\"] ) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$INFLUXDBBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"disk[$diskname]-itotal\" or r._field == \"disk[$diskname]-iavail\" or r._field == \"disk[$diskname]-iused\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "A"
 		  },
 		  {
 			"datasource": {
 			  "type": "$GRAFANADATASOURCE"
 			},
-			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and contains( value: r._field, set: [\"disk[$diskname]-itotal\", \"disk[$diskname]-iavail\", \"disk[$diskname]-iused\"] ) ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
+			"query": "from(bucket: \"$PLUGIN_NCRT_OPTIONALBUCKET\") |> range(start: v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn: (r) => r.host == \"$host\" and r._measurement == \"ncrt_$measure\" and (r._field == \"disk[$diskname]-itotal\" or r._field == \"disk[$diskname]-iavail\" or r._field == \"disk[$diskname]-iused\") ) |> aggregateWindow(every: v.windowPeriod, fn: mean)",
 			"refId": "B"
 		  }
 		],

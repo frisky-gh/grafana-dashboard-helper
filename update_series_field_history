@@ -1,0 +1,69 @@
+#!/usr/bin/perl
+
+use strict;
+use Encode qw(decode_utf8);
+use JSON::XS;
+use File::Temp qw(tempfile);
+
+our $BASEDIR = $ENV{GDHSTATUSDIR} // $ENV{STATUSDIR} // "/var/lib/grafana-dashboard-helper";
+
+our $INFLUXDB_SERIES_DIR = "$BASEDIR/influxdb_series";
+our $HISTORY_FILE       = "$BASEDIR/series_field_history.json";
+
+my $codec = JSON::XS->new->utf8->canonical->pretty;
+my $history = {};
+
+if( -e $HISTORY_FILE ){
+	open my $h, "<", $HISTORY_FILE or do {
+		die "$HISTORY_FILE: cannot open, stopped";
+	};
+	my $json = join "", <$h>;
+	close $h or do {
+		die "$HISTORY_FILE: cannot close, stopped";
+	};
+	$history = eval { $codec->decode($json); };
+	if( $@ || ref($history) ne 'HASH' ){
+		die "$HISTORY_FILE: invalid history, stopped";
+	}
+}
+
+my $now = time;
+opendir my $h, $INFLUXDB_SERIES_DIR or do {
+	die "$INFLUXDB_SERIES_DIR: cannot open, stopped";
+};
+while( my $seriesname = readdir $h ){
+	next if $seriesname =~ m"^\.";
+	next unless -f "$INFLUXDB_SERIES_DIR/$seriesname";
+
+	open my $i, "<:encoding(UTF-8)", "$INFLUXDB_SERIES_DIR/$seriesname" or do {
+		die "$INFLUXDB_SERIES_DIR/$seriesname: cannot open, stopped";
+	};
+	my $serieskey = decode_utf8($seriesname);
+	while( <$i> ){
+		chomp;
+		next if $_ eq "";
+		my $entry = $$history{$serieskey}{$_} //= {
+			first_seen => $now,
+		};
+		$$entry{last_seen} = $now;
+	}
+	close $i or do {
+		die "$INFLUXDB_SERIES_DIR/$seriesname: cannot close, stopped";
+	};
+}
+closedir $h or do {
+	die "$INFLUXDB_SERIES_DIR: cannot close, stopped";
+};
+
+my ($out, $temporary_file) = tempfile("series_field_history.XXXXXX", DIR => $BASEDIR, UNLINK => 1);
+print $out $codec->encode($history), "\n" or do {
+	die "$temporary_file: cannot write, stopped";
+};
+close $out or do {
+	die "$temporary_file: cannot close, stopped";
+};
+rename $temporary_file, $HISTORY_FILE or do {
+	die "$HISTORY_FILE: cannot replace, stopped";
+};
+
+exit 0;

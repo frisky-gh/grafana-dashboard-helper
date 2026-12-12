@@ -4,48 +4,228 @@
 
 =head1 NAME
 
-grafana-dashboard-helper
-
-=head1 DESCRIPTION
-
-grafana-dashboard-helper fetches all measurements and fields from InfluxDB,
-and creates Grafana dashboads automatically.
+grafana-dashboard-helper - generate Grafana dashboards and serve lookup APIs
 
 =head1 SYNOPSIS
 
+  grafana-dashboard-helper cron [OPTIONS]
+  grafana-dashboard-helper daemon [OPTIONS]
+
+=head1 DESCRIPTION
+
+grafana-dashboard-helper discovers measurements and fields in InfluxDB,
+generates Grafana dashboards using dashboard plugins, uploads them to Grafana,
+and builds indexes for finding dashboards and panels.
+
+The HTTP service uses these indexes to return search results or redirect
+clients to Grafana dashboards and rendered panel images. It does not generate
+dashboards on request.
+
+=head1 COMMANDS
+
 =over 8
 
-grafana-dashboard-helper cron
+=item B<cron>
 
-grafana-dashboard-helper daemon
+Run one update cycle: fetch InfluxDB series and field keys, record their first
+and last discovery times, remove panel blocks older than their generating
+plugins, and update the unused-series list.
+Run non-hidden entries in the dashboard plugin directory in name order,
+passing the unused-series directory and generated-dashboard directory as
+arguments. Update the unused-series list after each plugin.
+
+Validate and merge the generated panel blocks, upload dashboards to Grafana,
+and rebuild the search indexes. Schedule this command separately, for example
+with cron; the HTTP daemon does not run it automatically.
+
+=item B<daemon>
+
+Run the HTTP service in the foreground. The default listen address is
+C<localhost> and the default port is C<46849>. Index files are reloaded when
+their modification times increase.
+
+C<SIGHUP> reloads the configuration and reopens the log file, but does not
+rebind the listening socket. C<SIGTERM> stops the service.
 
 =back
+
+=head1 COMMON OPTIONS
+
+Options follow the command name. Command-line settings override the
+configuration file.
+
+=over 8
+
+=item B<--conffile>, B<-c> I<FILE>
+
+Read configuration from I<FILE>. The default is
+F</etc/grafana-dashboard-helper/grafana-dashboard-helper.conf>.
+
+=item B<--verbose>, B<-v>
+
+Enable debug logging.
+
+=item B<--logfile>, B<-l> I<FILE>
+
+Append logs to I<FILE>. The default is
+F</var/log/grafana-dashboard-helper/grafana-dashboard-helper.log>.
+
+=item B<--statusdir> I<DIR>
+
+Set the state directory used by the command. The default is
+F</var/lib/grafana-dashboard-helper>. The daemon reads indexes from
+F<DIR/index>; C<cron> passes F<DIR/unused_series> and
+F<DIR/generated_dashboard> to dashboard plugins.
+
+Use the long option: C<-s> selects the listen address for C<daemon>.
+See L</ENVIRONMENT> when changing the state directory for C<cron>.
+
+=back
+
+=head1 CRON OPTIONS
+
+=over 8
+
+=item B<--execdir>, B<-e> I<DIR>
+
+Run helper executables from I<DIR>. The default is
+F</usr/lib/grafana-dashboard-helper>.
+
+=item B<--dashboard-plugins-dir>, B<-p> I<DIR>
+
+Read dashboard plugins from I<DIR>. The default is
+F</etc/grafana-dashboard-helper/dashboard-plugins>.
+
+=back
+
+=head1 DAEMON OPTIONS
+
+=over 8
+
+=item B<--listen-addr>, B<-s> I<ADDR>
+
+Listen on I<ADDR>. The default is C<localhost>.
+
+=item B<--listen-port>, B<-i> I<PORT>
+
+Listen on I<PORT>. The default is C<46849>.
+
+=back
+
+=head1 HTTP API
+
+The daemon accepts the following GET requests:
+
+=over 8
+
+=item C</ping>
+
+Return C<OK> followed by a newline.
+
+=item C</search_dashboards_by_series_name.json?q=QUERY>
+
+=item C</search_panels_by_series_name.json?q=QUERY>
+
+Return a JSON array of matching dashboard or panel information.
+I<QUERY> is the exact indexed series name, for example
+C<ncrt_system,host=server1>.
+
+=item C</search_dashboards_by_fieldkey_name.json?q=QUERY>
+
+=item C</search_panels_by_fieldkey_name.json?q=QUERY>
+
+Return a JSON array of matching dashboard or panel information.
+I<QUERY> is the exact series name, a space, and the field key, for example
+C<ncrt_system,host=server1 cpu-pct>.
+
+=item C</jump_to_dashboard_by_series_name.html?q=QUERY>
+
+=item C</jump_to_dashboard_by_fieldkey_name.html?q=QUERY>
+
+Redirect to the first matching Grafana dashboard with HTTP status 307.
+The URL uses the configured C<GDHGRAFANAURL>.
+
+=item C</jump_to_panel_by_series_name.png?q=QUERY>
+
+=item C</jump_to_panel_by_fieldkey_name.png?q=QUERY>
+
+Redirect to the first matching Grafana panel render URL with HTTP status 307.
+The URL uses the configured C<GRAFANAURL>.
+
+=back
+
+URL-encode query values. The jump endpoints use the same query formats as the
+corresponding search endpoints. A lookup without a matching index entry returns
+HTTP status 404. Unsupported paths or methods return HTTP status 403.
+
+=head1 ENVIRONMENT
+
+=over 8
+
+=item B<GDHSTATUSDIR>
+
+State directory used by the Perl helper executables run by C<cron>. Their
+default is F</var/lib/grafana-dashboard-helper>. The command does not set this
+variable automatically from C<STATUSDIR> or B<--statusdir>.
+
+The series-fetching shell helper C<get_series_from_influxdb> currently uses
+F</var/lib/grafana-dashboard-helper> unconditionally. Changing C<STATUSDIR> and
+C<GDHSTATUSDIR> alone therefore does not relocate the entire C<cron> workflow.
+
+=back
+
+The C<cron> command exports configuration values, including C<PLUGIN_*>
+settings, to helper executables and dashboard plugins.
 
 =head1 FILES
 
 =over 8
 
-=item F</usr/bin/grafana-dashboard-helper>
+=item F</etc/grafana-dashboard-helper/grafana-dashboard-helper.conf>
 
-=item F</etc/influxdb/grafana-dashboard-helper.conf>
+Configuration for InfluxDB and Grafana connections, logging, directories,
+the HTTP listener, and plugins. Settings use C<KEY=VALUE> lines.
+Blank lines and lines beginning with C<#> are ignored.
 
-=item F</etc/influxdb/grafana-dashboard-helper.namemaprule>
+=item F</etc/grafana-dashboard-helper/dashboard-plugins/>
 
-=item F</etc/influxdb/grafana-dashboard-helper.templaterule>
+Dashboard generators executed by C<cron>.
 
-=item F</etc/influxdb/grafana-dashboard-helper.template/*.tt>
+=item F</usr/lib/grafana-dashboard-helper/>
 
-=item F</var/lib/influxdb/grafana-dashboard-helper.fieldkeys>
+Helper executables used by C<cron>.
 
-=item F</var/lib/influxdb/grafana-dashboard-helper.entries>
+=item F</var/lib/grafana-dashboard-helper/>
+
+Working data, generated dashboards, upload results, and search indexes.
+
+=item F</var/lib/grafana-dashboard-helper/series_field_history.json>
+
+Discovery history updated by C<update_series_field_history> after each series
+fetch. The JSON object is keyed by series name, then field name. Each entry
+contains C<first_seen> and C<last_seen> as Unix timestamps in seconds.
+These are local discovery times, not InfluxDB data timestamps.
+Entries absent from a later fetch are retained without changing their times.
+
+=item F</var/log/grafana-dashboard-helper/grafana-dashboard-helper.log>
+
+Default log file.
 
 =back
 
+=head1 EXAMPLES
+
+  grafana-dashboard-helper cron --verbose
+
+  grafana-dashboard-helper daemon --listen-addr 127.0.0.1 --listen-port 46849
+
+  curl --get --data-urlencode 'q=ncrt_system,host=server1 cpu-pct' \
+    http://localhost:46849/search_dashboards_by_fieldkey_name.json
+
 =head1 AUTHOR
 
-SASAJIMA, Toshihiro
+SASAJIMA Toshihiro
 
 =head1 SEE ALSO
 
-L<grafana-dashboard-helper(1)>
-
+L<grafana-dashboard-helper.conf(5)>

@@ -126,10 +126,6 @@ foreach my $dashboardname ( sort readdir $h ){
 		};
 		while( <$j> ){ $fieldkeys{$_} = 1; }
 		close $j;
-		my $obj = eval { $codec->decode( $json ); };
-		if( $@ ){
-			die "$INPUT_DIR/$dashboardname/$panelblockfile: invalid JSON format, stopped";
-		}
 
 		# validate id and gridPos in the panels
 		my ($panelblock_height, $panelblock_lastserial, $panelblock_serials) =
